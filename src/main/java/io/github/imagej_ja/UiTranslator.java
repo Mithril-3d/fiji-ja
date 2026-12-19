@@ -301,9 +301,14 @@ public final class UiTranslator {
         }
     }
 
+    private static final boolean DEBUG_LOG_ENABLED = Boolean.getBoolean("imagej.ja.debug");
+
     public void log(String msg) {
+        if (!DEBUG_LOG_ENABLED) {
+            return;
+        }
         try {
-            Path dir = java.nio.file.Paths.get(System.getProperty("user.home"), ".imagej-ja");
+            Path dir = Paths.get(System.getProperty("user.home"), ".imagej-ja");
             Files.createDirectories(dir);
             Path logFile = dir.resolve("debug.log");
             String line = LocalTime.now() + " [imagej-ja] " + msg + System.lineSeparator();

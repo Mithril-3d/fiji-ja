@@ -165,8 +165,8 @@ public final class TranslationCatalog {
             }
         }
 
-        // Record untranslated candidate (ignore purely numeric or single-char tokens)
-        if (shouldRecordUntranslated(trimmed)) {
+        // Record untranslated candidate in memory only (capped to avoid unbounded growth)
+        if (untranslated.size() < 2000 && shouldRecordUntranslated(trimmed)) {
             untranslated.add(trimmed);
         }
         return null;
