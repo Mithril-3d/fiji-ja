@@ -1,0 +1,1 @@
+{"class":"io.github.imagej_ja.JapaneseLocalizationService","values":{"priority":-100.0,"type":"org.scijava.service.Service"}}{"class":"io.github.imagej_ja.JapaneseMenuRefreshHook","values":{"priority":-100.0,"type":"net.imagej.legacy.plugin.LegacyPostRefreshMenus"}}
