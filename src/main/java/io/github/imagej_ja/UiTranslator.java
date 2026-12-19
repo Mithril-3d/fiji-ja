@@ -30,6 +30,8 @@ import java.awt.event.WindowEvent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalTime;
 import java.util.Arrays;
@@ -107,7 +109,77 @@ public final class UiTranslator {
             Toolkit.getDefaultToolkit().addAWTEventListener(windowListener, AWTEvent.WINDOW_EVENT_MASK);
             hookInstalled = true;
             installSwingFontDefaults();
-            log("Hooks installed. catalogSize=" + catalog.size() + ", font=" + getPreferredFontFamily());
+            boolean fontConfiguredNow = ensureWindowsMeiryoFontConfig();
+            log("Hooks installed. catalogSize=" + catalog.size() + ", font=" + getPreferredFontFamily()
+                    + ", fontConfigAutoCreated=" + fontConfiguredNow);
+            if (fontConfiguredNow) {
+                EventQueue.invokeLater(() -> IJ.showStatus(
+                        "日本語フォント(Meiryo UI)を自動設定しました。次回起動から綺麗なフォントで表示されます。"));
+            }
+        }
+    }
+
+    /**
+     * On Windows, Fiji's bundled OpenJDK maps Japanese logical fonts (SansSerif/Dialog) to MS Gothic.
+     * Automatically generates fontconfig.properties mapped to Meiryo UI on first launch (backing up fontconfig.bfc).
+     * Returns true if fontconfig.properties was newly created during this launch.
+     */
+    private boolean ensureWindowsMeiryoFontConfig() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ENGLISH);
+        if (!os.contains("win")) {
+            return false;
+        }
+        String javaHome = System.getProperty("java.home");
+        if (javaHome == null || javaHome.isEmpty()) {
+            return false;
+        }
+        try {
+            Path libDir = Paths.get(javaHome, "lib");
+            Path srcFile = libDir.resolve("fontconfig.properties.src");
+            Path propFile = libDir.resolve("fontconfig.properties");
+            Path bfcFile = libDir.resolve("fontconfig.bfc");
+            Path bfcBak = libDir.resolve("fontconfig.bfc.bak");
+
+            if (Files.isRegularFile(propFile) || !Files.isRegularFile(srcFile)) {
+                return false;
+            }
+            if (!Files.isWritable(libDir)) {
+                return false;
+            }
+
+            // Backup original binary fontconfig so OpenJDK reads fontconfig.properties
+            if (Files.isRegularFile(bfcFile)) {
+                if (!Files.isRegularFile(bfcBak)) {
+                    Files.move(bfcFile, bfcBak, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.deleteIfExists(bfcFile);
+                }
+            }
+
+            String content = new String(Files.readAllBytes(srcFile), StandardCharsets.US_ASCII);
+            content = content
+                    .replace("sansserif.plain.japanese=MS Gothic", "sansserif.plain.japanese=Meiryo UI")
+                    .replace("sansserif.bold.japanese=MS Gothic", "sansserif.bold.japanese=Meiryo UI Bold")
+                    .replace("sansserif.italic.japanese=MS Gothic", "sansserif.italic.japanese=Meiryo UI")
+                    .replace("sansserif.bolditalic.japanese=MS Gothic", "sansserif.bolditalic.japanese=Meiryo UI Bold")
+                    .replace("dialog.plain.japanese=MS Gothic", "dialog.plain.japanese=Meiryo UI")
+                    .replace("dialog.bold.japanese=MS Gothic", "dialog.bold.japanese=Meiryo UI Bold")
+                    .replace("dialog.italic.japanese=MS Gothic", "dialog.italic.japanese=Meiryo UI")
+                    .replace("dialog.bolditalic.japanese=MS Gothic", "dialog.bolditalic.japanese=Meiryo UI Bold")
+                    .replace("dialoginput.plain.japanese=MS Gothic", "dialoginput.plain.japanese=Meiryo UI")
+                    .replace("dialoginput.bold.japanese=MS Gothic", "dialoginput.bold.japanese=Meiryo UI Bold")
+                    .replace("dialoginput.italic.japanese=MS Gothic", "dialoginput.italic.japanese=Meiryo UI")
+                    .replace("dialoginput.bolditalic.japanese=MS Gothic", "dialoginput.bolditalic.japanese=Meiryo UI Bold");
+
+            if (!content.contains("filename.Meiryo_UI=")) {
+                content += "\r\nfilename.Meiryo_UI=MEIRYO.TTC\r\nfilename.Meiryo_UI_Bold=MEIRYOB.TTC\r\n";
+            }
+
+            Files.write(propFile, content.getBytes(StandardCharsets.US_ASCII));
+            return true;
+        } catch (Exception e) {
+            log("ensureWindowsMeiryoFontConfig skipped: " + e.getMessage());
+            return false;
         }
     }
 

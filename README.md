@@ -10,24 +10,22 @@ Fiji 本体の JAR ファイルを改造せず、`plugins/` フォルダに `.ja
 - **日英ワンクリック切替・辞書カスタム対応**:
   - `プラグイン > 日本語UI (ImageJ-JA)` から **日本語 / 英語 切り替え**、**辞書再読み込み**、**未訳リスト出力** が可能。
   - `Fiji\plugins\imagej-ja\ja.json` を配置すると、内蔵辞書を上書きして好みの訳語にカスタマイズできます。
-- **Windows 向けアンチエイリアス日本語フォント設定スクリプト同梱**:
-  - Windows 環境で Fiji 同梱 JDK の既定フォント（MS Gothic）を **Meiryo UI** へ切り替え、滑らかな ClearType 表示にする `setup_jp_font.ps1` を同梱しています。
+- **Windows 向けアンチエイリアス日本語フォント（Meiryo UI）を自動設定**:
+  - Windows 環境で Fiji 同梱 JDK の既定フォント（MS Gothic）を初回起動時に自動で **Meiryo UI**（ClearType アンチエイリアス付き）へ切り替えます（別途スクリプト実行は不要です）。
 
 ## 導入方法（Windows / Fiji）
 
 1. [Releases](https://github.com/Mithril-3d/fiji-ja/releases) から `imagej-ja.jar` をダウンロードします。
 2. `imagej-ja.jar` を Fiji の `plugins` フォルダ（例: `C:\Program Files\Fiji\plugins\`）にコピーします。
 3. Fiji を起動します（起動直後から自動で日本語化されます）。
-
-### （推奨）メニューの日本語フォントを綺麗にする（Windows）
-Fiji 同梱の JDK は初期状態で日本語メニューに `MS Gothic` を使用します。付属の PowerShell スクリプトを実行すると、Windows 標準の **Meiryo UI**（ClearType アンチエイリアス付き）に切り替えられます。
+   - ※初回起動時に `Meiryo UI` へのフォント設定も自動適用されます（初回のみ反映のため一度再起動してください）。
+   - ※`Program Files` の権限等で自動適用できなかった場合や、元のフォント設定に戻したい場合のみ、付属の `setup_jp_font.ps1` を使用できます。
 
 ```powershell
+# 手動で適用したい場合（通常は不要）
 powershell -ExecutionPolicy Bypass -File .\setup_jp_font.ps1 -FijiDir "C:\Program Files\Fiji"
-```
 
-元に戻したい場合：
-```powershell
+# 元のフォント設定（MS Gothic）に戻したい場合
 powershell -ExecutionPolicy Bypass -File .\setup_jp_font.ps1 -FijiDir "C:\Program Files\Fiji" -Restore
 ```
 
