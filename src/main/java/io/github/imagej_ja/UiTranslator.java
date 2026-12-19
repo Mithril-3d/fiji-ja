@@ -32,8 +32,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
-import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -110,8 +108,6 @@ public final class UiTranslator {
             hookInstalled = true;
             installSwingFontDefaults();
             boolean fontConfiguredNow = ensureWindowsMeiryoFontConfig();
-            log("Hooks installed. catalogSize=" + catalog.size() + ", font=" + getPreferredFontFamily()
-                    + ", fontConfigAutoCreated=" + fontConfiguredNow);
             if (fontConfiguredNow) {
                 EventQueue.invokeLater(() -> IJ.showStatus(
                         "日本語フォント(Meiryo UI)を自動設定しました。次回起動から綺麗なフォントで表示されます。"));
@@ -178,7 +174,6 @@ public final class UiTranslator {
             Files.write(propFile, content.getBytes(StandardCharsets.US_ASCII));
             return true;
         } catch (Exception e) {
-            log("ensureWindowsMeiryoFontConfig skipped: " + e.getMessage());
             return false;
         }
     }
@@ -291,30 +286,12 @@ public final class UiTranslator {
     }
 
     public void scheduleMenuTranslations(String trigger) {
-        log("scheduleMenuTranslations trigger=" + trigger);
         EventQueue.invokeLater(this::translateMenuBar);
         int[] delays = { 300, 1000, 2500, 5000 };
         for (int delay : delays) {
             Timer t = new Timer(delay, e -> translateMenuBar());
             t.setRepeats(false);
             t.start();
-        }
-    }
-
-    private static final boolean DEBUG_LOG_ENABLED = Boolean.getBoolean("imagej.ja.debug");
-
-    public void log(String msg) {
-        if (!DEBUG_LOG_ENABLED) {
-            return;
-        }
-        try {
-            Path dir = Paths.get(System.getProperty("user.home"), ".imagej-ja");
-            Files.createDirectories(dir);
-            Path logFile = dir.resolve("debug.log");
-            String line = LocalTime.now() + " [imagej-ja] " + msg + System.lineSeparator();
-            Files.write(logFile, line.getBytes(StandardCharsets.UTF_8),
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (Exception ignored) {
         }
     }
 
@@ -353,12 +330,6 @@ public final class UiTranslator {
         PopupMenu popup = Menus.getPopupMenu();
         if (popup != null) {
             translateMenuRecursive(popup, false);
-        }
-
-        if (mb1 != null || mb2 != null) {
-            log("translateMenuBar done: mb1=" + (mb1 != null ? mb1.getMenuCount() : -1)
-                    + ", mb2=" + (mb2 != null ? mb2.getMenuCount() : -1)
-                    + ", changed=" + translatedCount);
         }
     }
 

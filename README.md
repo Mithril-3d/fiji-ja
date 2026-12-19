@@ -13,7 +13,9 @@ Fiji 本体の JAR ファイルを改造せず、`plugins/` フォルダに `.ja
 - **Windows 向けアンチエイリアス日本語フォント（Meiryo UI）を自動設定**:
   - Windows 環境で Fiji 同梱 JDK の既定フォント（MS Gothic）を初回起動時に自動で **Meiryo UI**（ClearType アンチエイリアス付き）へ切り替えます（別途スクリプト実行は不要です）。
 
-## 導入方法（Windows / Fiji）
+## 導入方法
+
+- **対応環境**: Windows で動作確認済み（プラグイン本体は純粋な Java のため macOS / Linux でも動作する設計ですが、実機未検証です）
 
 1. [Releases](https://github.com/Mithril-3d/fiji-ja/releases) から `imagej-ja.jar` をダウンロードします。
 2. `imagej-ja.jar` を Fiji の `plugins` フォルダ（例: `C:\Program Files\Fiji\plugins\`）にコピーします。
